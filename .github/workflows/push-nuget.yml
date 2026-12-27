@@ -8,6 +8,7 @@ on:
   
 jobs:
   build:
+    if: github.repository == 'HexaEngine/Hexa.NET.ImGui'
     runs-on: ubuntu-latest
     environment: production
 

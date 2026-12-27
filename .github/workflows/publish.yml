@@ -1,0 +1,100 @@
+name: Publish Dear ImGui
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested package to NuGet.org
+        type: boolean
+        default: false
+  push:
+    branches: [HexaGen-Mainline]
+    paths:
+      - '.github/workflows/publish.yml'
+      - 'Generator/**'
+      - 'Hexa.NET.ImGui/**'
+      - 'Hexa.NET.ImGui.Backends/**'
+      - 'package/**'
+      - 'package-test/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: imgui-nuget
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    if: github.repository == 'RoccoZero/Hexa.NET.ImGui' && github.ref == 'refs/heads/HexaGen-Mainline'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      upstream: ${{ steps.check.outputs.upstream }}
+      core: ${{ steps.check.outputs.core }}
+      imgui: ${{ steps.check.outputs.imgui }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: check
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./package/discover.ps1 | Tee-Object -FilePath $env:GITHUB_OUTPUT
+
+  build:
+    needs: discover
+    if: needs.discover.outputs.version != ''
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            9.0.x
+            10.0.x
+      - name: Generate, build, pack and test
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.discover.outputs.version }}
+          UPSTREAM: ${{ needs.discover.outputs.upstream }}
+          CORE: ${{ needs.discover.outputs.core }}
+          IMGUI: ${{ needs.discover.outputs.imgui }}
+        run: ./package/build.ps1 -Version $env:VERSION -Upstream $env:UPSTREAM -Core $env:CORE -ImGui $env:IMGUI
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: artifacts/pkg/RoccoZero.Hexa.NET.ImGui.${{ needs.discover.outputs.version }}.nupkg
+          if-no-files-found: error
+
+  publish:
+    needs: [discover, build]
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: NuGet trusted publishing
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: RoccoZero
+      - name: Publish tested package
+        env:
+          VERSION: ${{ needs.discover.outputs.version }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "RoccoZero.Hexa.NET.ImGui.$VERSION.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate

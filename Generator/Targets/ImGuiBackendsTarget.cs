@@ -18,29 +18,12 @@
     public class ImGuiBackendsTarget : ImGuiBaseTarget
     {
         private const string ImGuiBackendsOutputPath = "../../../../Hexa.NET.ImGui.Backends/Generated";
-        private const string ImGuiBackendsSDL2OutputPath = "../../../../Hexa.NET.ImGui.Backends.SDL2/Generated";
-        private const string ImGuiBackendsSDL3OutputPath = "../../../../Hexa.NET.ImGui.Backends.SDL3/Generated";
-        private const string ImGuiBackendsGLFWOutputPath = "../../../../Hexa.NET.ImGui.Backends.GLFW/Generated";
-        private const string CImGuiBackendsHeaders = "backends/include";
-        private const string CImGuiBackendsConfig = "backends/generator.json";
-        private const string CImGuiBackendsSDL2Config = "backends/generator.sdl2.json";
-        private const string CImGuiBackendsSDL3Config = "backends/generator.sdl3.json";
-        private const string CImGuiBackendsGLFWConfig = "backends/generator.glfw.json";
 
-        private static readonly string[] backends =
-        [
-            "OpenGL3",
-            "OpenGL2",
-            "D3D9",
-            "D3D10",
-            "D3D11",
-            "D3D12",
-            "Vulkan",
-            "Win32",
-            "OSX",
-            "Metal",
-            "Android"
-        ];
+        private const string CImGuiBackendsHeaders = "backends/include";
+
+        private const string CImGuiBackendsConfig = "backends/generator.json";
+
+        private static readonly string[] Backends = ["D3D11", "Vulkan", "Win32"];
 
         public override string Name { get; } = "backends";
 
@@ -61,15 +44,11 @@
 
             var headers = Directory.GetFiles(CImGuiBackendsHeaders, "*.h");
 
-            foreach (string lib in backends)
+            foreach (var lib in Backends)
             {
                 GenerateBackend(headers, CImGuiBackendsConfig, ImGuiBackendsOutputPath, metadataBackend, out var libMetadata, lib);
                 metadataBackend ??= libMetadata;
             }
-
-            Generate(headers, CImGuiBackendsSDL2Config, ImGuiBackendsSDL2OutputPath, metadata, out _, InternalsGenerationType.BothOrDontCare);
-            Generate(headers, CImGuiBackendsSDL3Config, ImGuiBackendsSDL3OutputPath, metadata, out _, InternalsGenerationType.BothOrDontCare);
-            Generate(headers, CImGuiBackendsGLFWConfig, ImGuiBackendsGLFWOutputPath, metadata, out _, InternalsGenerationType.BothOrDontCare);
         }
 
         private static void GenerateBackend(string[] headers, string configPath, string output, CsCodeGeneratorMetadata? lib, out CsCodeGeneratorMetadata metadata, string name)
@@ -95,7 +74,6 @@
                     };
                     return new(["CImGui", "ImGui", "ImGuizmo", "ImNodes", "ImPlot", ignoreName], NamingPatchOptions.MultiplePrefixes);
                 })
-                .WithPostPatch<ImGuiBackendsPostPatch>()
                 .WithMacros(builder =>
                     builder.WithPrefix("CIMGUI_USE_")
                         .WithSelector(name, (option, value, cond) => $"{value ?? option}={(cond ? "1" : "0")}", StringComparer.OrdinalIgnoreCase.Equals)

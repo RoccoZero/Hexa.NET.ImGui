@@ -7,6 +7,7 @@
   "LibName": "cimgui_impl",
   "IgnoredEnums": [ "VkStructureType" ],
   "TypeMappings": {
+    "ImVector_VkDynamicState": "ImVector<int>",
     "VkPipelineRenderingCreateInfoKHR": "VkPipelineRenderingCreateInfo",
     "VkStructureType": "uint",
     "ImGui_ImplVulkanH_Frame": "ImGuiImplVulkanHFrame",

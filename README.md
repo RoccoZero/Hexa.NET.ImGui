@@ -1,3 +1,7 @@
+# RoccoZero.Hexa.NET.ImGui
+
+See the [Windows x64 package, build instructions and migration notes](package/README.md) for this fork. The original upstream documentation follows below.
+
 [![Build ImGui and Addons Libraries](https://github.com/HexaEngine/Hexa.NET.ImGui/actions/workflows/cmake.yml/badge.svg)](https://github.com/HexaEngine/Hexa.NET.ImGui/actions/workflows/cmake.yml)
 [![Build ImGui Backends](https://github.com/HexaEngine/Hexa.NET.ImGui/actions/workflows/cmake-backends.yml/badge.svg)](https://github.com/HexaEngine/Hexa.NET.ImGui/actions/workflows/cmake-backends.yml)
 [![Publish NuGet Packages](https://github.com/HexaEngine/Hexa.NET.ImGui/actions/workflows/push-nuget.yml/badge.svg)](https://github.com/HexaEngine/Hexa.NET.ImGui/actions/workflows/push-nuget.yml)

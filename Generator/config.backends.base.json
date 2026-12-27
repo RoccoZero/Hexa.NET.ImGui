@@ -3,7 +3,7 @@
     "Url": "file://config.base.json"
   },
   "GenerateConstants": false,
-  "IgnoredTypes": [ "ImDrawData", "ImTextureData", "ImGuiContext" ],
+  "IgnoredTypes": [ "ImDrawData", "ImTextureData", "ImGuiContext", "ImGuiViewport" ],
   "IgnoredFunctions": [
     "igSetCurrentContext",
     "igGetCurrentContext"

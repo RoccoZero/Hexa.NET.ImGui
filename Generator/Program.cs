@@ -6,12 +6,7 @@ var builder =
    BuildSystemBuilder.Create()
     .WithArgs(args)
     .AddImGui()
-    .AddImPlot()
-    .AddImNodes()
-    .AddImGuizmo()
-    .AddImPlot3D()
-    .AddImGuiBackends()
-    .AddImGuiNodeEditor(false);
+    .AddImGuiBackends();
 
 var context = builder.Build();
 context.Execute();

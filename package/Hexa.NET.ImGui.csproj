@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Hexa.NET.ImGui/*.cs;../Hexa.NET.ImGui/Utilities/**/*.cs" />
+    <Compile Include="$(Sources)/Hexa.NET.ImGui/**/*.cs" />
+  </ItemGroup>
+</Project>

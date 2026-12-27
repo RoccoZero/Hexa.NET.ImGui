@@ -66,7 +66,9 @@
                         names.Add(signature);
                     }
 
-                    settings.FunctionMappings.Add(new(overload.ExportedName, useName ? overload.FriendlyName : settings.GetCsFunctionName(overload.ExportedName), overload.Comment, overload.DefaultValues, new()));
+                    var friendlyName = useName ? overload.FriendlyName : null;
+                    friendlyName ??= settings.GetCsFunctionName(overload.ExportedName);
+                    settings.FunctionMappings.Add(new(overload.ExportedName, friendlyName, overload.Comment, overload.DefaultValues, []));
 
                     if (overload.IsMemberFunction && !overload.IsConstructor)
                     {
@@ -127,6 +129,18 @@
                 {
                     var name = function.Name.TrimEnd('0');
                     settings.IgnoredFunctions.Add(name);
+
+                    // cimgui now describes both the variadic member and its fixed-arity wrapper.
+                    if (settings.TryGetFunctionMapping(function.Name, out _))
+                    {
+                        foreach (var members in settings.KnownMemberFunctions.Values)
+                        {
+                            members.Remove(name);
+                        }
+
+                        continue;
+                    }
+
                     if (settings.TryGetFunctionMapping(name, out var mapping))
                     {
                         mapping.ExportedName = function.Name;

@@ -26,7 +26,11 @@
 
         public static string GetLibraryName()
         {
+#if BUNDLED_BACKENDS
+            return ImGui.GetLibraryName();
+#else
             return "ImGuiImpl";
+#endif
         }
 
         /// <summary>

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);BUNDLED_BACKENDS</DefineConstants>
+    <PackageId>RoccoZero.Hexa.NET.ImGui</PackageId>
+    <Authors>RoccoZero, Juna Meinhold</Authors>
+    <Description>Dear ImGui Docking bindings with Win32, Direct3D 11 and Vulkan for Windows x64. Independent fork of Hexa.NET.ImGui.</Description>
+    <PackageTags>ImGui;Hexa;Win32;DX11;Vulkan;Docking</PackageTags>
+    <RepositoryUrl>https://github.com/RoccoZero/Hexa.NET.ImGui</RepositoryUrl>
+    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeCore</TargetsForTfmSpecificBuildOutput>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Hexa.NET.ImGui.csproj" PrivateAssets="all" />
+    <Compile Include="../Hexa.NET.ImGui.Backends/ImGuiImpl.cs;../Hexa.NET.ImGui.Backends/ImGuiImplD3D11.cs;../Hexa.NET.ImGui.Backends/ImGuiImplVulkan.cs;../Hexa.NET.ImGui.Backends/ImGuiImplWin32.cs" />
+    <Compile Include="$(Sources)/Hexa.NET.ImGui.Backends/Generated/**/*.cs" />
+    <None Include="../LICENSE.txt;README.md" Pack="true" PackagePath="/" />
+    <None Include="../artifacts/native/Release/cimgui.dll" Pack="true" PackagePath="runtimes/win-x64/native/" />
+    <None Include="../artifacts/notices/*" Pack="true" PackagePath="notices/" />
+  </ItemGroup>
+  <Target Name="IncludeCore">
+    <ItemGroup>
+      <BuildOutputInPackage Include="$(TargetDir)Hexa.NET.ImGui.dll" />
+    </ItemGroup>
+  </Target>
+</Project>

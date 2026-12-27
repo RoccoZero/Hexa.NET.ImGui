@@ -267,7 +267,11 @@
         {
             using var stream = assembly.GetManifestResourceStream(path) ?? throw new FileNotFoundException($"Embedded resource not found: {path}");
             byte[] buffer = new byte[stream.Length];
+#if NET7_0_OR_GREATER
+            stream.ReadExactly(buffer);
+#else
             stream.Read(buffer, 0, buffer.Length);
+#endif
 
             FontBlob blob = new(buffer);
             blobs.Add(blob);
@@ -323,9 +327,13 @@
         /// </remarks>
         public ImGuiFontBuilder AddFontFromEmbeddedResource(Assembly assembly, string path, float size, uint* pGlyphRanges)
         {
-            var stream = assembly.GetManifestResourceStream(path) ?? throw new FileNotFoundException($"Embedded resource not found: {path}");
+            using var stream = assembly.GetManifestResourceStream(path) ?? throw new FileNotFoundException($"Embedded resource not found: {path}");
             byte[] buffer = new byte[stream.Length];
+#if NET7_0_OR_GREATER
+            stream.ReadExactly(buffer);
+#else
             stream.Read(buffer, 0, buffer.Length);
+#endif
             FontBlob blob = new(buffer);
             return AddFontFromMemoryTTF(blob.Data, blob.Length, size, pGlyphRanges);
         }
