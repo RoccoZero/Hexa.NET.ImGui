@@ -6,13 +6,13 @@ The two managed assemblies retain the original namespaces and depend on HexaGen.
 Do not mix this package with the upstream packages or a different cimgui.dll.
 
 ```xml
-<PackageReference Include="RoccoZero.Hexa.NET.ImGui" Version="1.93.1" />
+<PackageReference Include="RoccoZero.Hexa.NET.ImGui" Version="1.93.1.1" />
 ```
 
 Use the Win32 platform backend with Direct3D 11 or Vulkan. Both renderers and the core share one ImGui context.
 The native code uses the static MSVC runtime (/MT), FreeType, 32-bit ImWchar and the docking branch.
 Vulkan applications require a Vulkan driver and loader. Loading the core and using Direct3D 11 do not require the Vulkan loader.
-The package includes .NET 8 and .NET 10 assets.
+The package includes .NET 8, .NET 10 and .NET 11 assets.
 
 ## Upgrade from 1.92.9b
 
@@ -26,16 +26,16 @@ The package includes .NET 8 and .NET 10 assets.
 ## Reproduce the package
 
 Use a clean checkout on Windows x64 with PowerShell 7.4+, Git, Visual Studio C++ x64 tools,
-CMake, .NET 9 runtime and .NET 10 SDK. Run `pwsh -File package/build.ps1` from the repository root.
-The default inputs reproduce 1.93.1. Build each new version in a clean checkout.
+CMake, .NET 8, 9 and 10 runtimes and .NET 11 SDK. Run `pwsh -File package/build.ps1` from the repository root.
+The default inputs reproduce package 1.93.1.1 for Dear ImGui 1.93.1. Build each new version in a clean checkout.
 Generated sources and packages go into `artifacts/source` and `artifacts/pkg`.
 The fork builds from the package projects. The upstream solution still contains the previous generated files and additional projects.
 
 ## Release automation
 
 Every six hours the workflow checks the latest stable Dear ImGui release and the cimgui docking submodule.
-It waits for matching commits and skips published versions. A letter suffix is encoded as a fourth numeric component (a = 1, b = 2).
-The workflow regenerates native and managed bindings, checks exports, native dependencies and structure layouts, and runs a headless frame test.
+It waits for matching commits and skips published versions. The fourth version component reserves 100 revisions per upstream hotfix (a = 100, b = 200).
+The workflow regenerates native and managed bindings, checks exports, native dependencies and structure layouts, and verifies the selected assemblies and runs a headless frame test on each target framework.
 Only scheduled runs and explicitly selected manual releases publish. Push runs only build and test.
 Configure NuGet Trusted Publishing for RoccoZero/Hexa.NET.ImGui, workflow publish.yml, environment release.
 Use the NuGet.org account RoccoZero with permission to publish RoccoZero.Hexa.NET.ImGui.

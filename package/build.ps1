@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidatePattern('^\d+\.\d+\.\d+(\.\d+)?$')][string]$Version = '1.93.1',
+    [ValidatePattern('^\d+\.\d+\.\d+(\.\d+)?$')][string]$Version = '1.93.1.1',
     [ValidatePattern('^\d+\.\d+\.\d+[a-z]?$')][string]$Upstream = '1.93.1',
     [ValidatePattern('^[0-9a-f]{40}$')][string]$Core = 'dd1064ede97f3285e048fd857000dbb09b2a418d',
     [ValidatePattern('^[0-9a-f]{40}$')][string]$ImGui = '144727fad6ded3055d388dadc4072c9c25ee1891'
@@ -101,4 +101,14 @@ dotnet pack package/Hexa.NET.ImGui.Backends.csproj -c Release "-p:Version=$Versi
 # Avoid reusing a cached copy of the same package version.
 $env:NUGET_PACKAGES = "$work/test-cache-$([guid]::NewGuid())"
 dotnet restore package-test/Test.csproj "-p:PackageUnderTest=$Version" "-p:RestoreAdditionalProjectSources=$work/pkg"
-dotnet run --project package-test/Test.csproj -c Release --no-restore "-p:PackageUnderTest=$Version" -- $Upstream $work
+$assets = Get-Content package-test/obj/project.assets.json -Raw | ConvertFrom-Json -AsHashtable
+foreach ($tfm in 'net8.0', 'net10.0', 'net11.0') {
+    $runtime = $assets.targets["$tfm/win-x64"]["RoccoZero.Hexa.NET.ImGui/$Version"].runtime
+    foreach ($assembly in 'Hexa.NET.ImGui', 'Hexa.NET.ImGui.Backends') {
+        if (!$runtime.ContainsKey("lib/$tfm/$assembly.dll")) {
+            throw "NuGet did not select the $tfm build of $assembly."
+        }
+    }
+
+    dotnet run --project package-test/Test.csproj -f $tfm -c Release --no-restore "-p:PackageUnderTest=$Version" -- $Upstream $work
+}

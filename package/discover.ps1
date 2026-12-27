@@ -8,10 +8,12 @@ if ($release -cnotmatch '^v(\d+\.\d+\.\d+)([a-z]?)$') {
     throw "Unrecognized Dear ImGui tag: $release"
 }
 
-# Map upstream hotfix tags such as v1.92.9b to monotonically increasing NuGet versions.
+# Reserve two decimal digits per upstream hotfix for binding revisions.
 $version = $Matches[1]
 if ($Matches[2]) {
-    $version += '.' + ([int][char]$Matches[2] - [int][char]'a' + 1)
+    $version += '.' + (100 * ([int][char]$Matches[2] - [int][char]'a' + 1))
+} elseif ($release -eq 'v1.93.1') {
+    $version += '.1'
 }
 
 $id = 'roccozero.hexa.net.imgui'
