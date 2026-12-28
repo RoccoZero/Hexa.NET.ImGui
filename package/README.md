@@ -33,7 +33,7 @@ The fork builds from the package projects. The upstream solution still contains 
 
 ## Release automation
 
-Every six hours the workflow checks the latest stable Dear ImGui release and the cimgui docking submodule.
+Once a day at 00:23 UTC, the workflow checks the latest stable Dear ImGui release and the cimgui docking submodule.
 It waits for matching commits and skips published versions. The fourth version component reserves 100 revisions per upstream hotfix (a = 100, b = 200).
 The workflow regenerates native and managed bindings, checks exports, native dependencies and structure layouts, and verifies the selected assemblies and runs a headless frame test on each target framework.
 Only scheduled runs and explicitly selected manual releases publish. Push runs only build and test.
